@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITTA – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .section-divider {
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent), transparent);
+      border-radius: 2px;
+      margin: 36px 0 28px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    .menu-card {
+      background: white;
+      border-radius: var(--radius-md);
+      padding: 28px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-sm);
+      border: 2px solid transparent;
+      text-decoration: none;
+      display: block;
+    }
+    .menu-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .menu-card .menu-icon {
+      font-size: 36px;
+      margin-bottom: 14px;
+    }
+    .menu-card h4 {
+      font-size: 15px;
+      color: var(--secondary);
+      font-family: var(--font-body);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .menu-card p {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+    .menu-card.primary { border-color: var(--primary); background: var(--primary-light); }
+    .status-indicator {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rekap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .rekap-card {
+      background: white;
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .rekap-card h5 {
+      font-size: 14px;
+      color: var(--gray-600);
+      font-family: var(--font-body);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    .rekap-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 14px;
+    }
+    .rekap-row:last-child { border-bottom: none; }
+    .rekap-row .label { color: var(--gray-600); }
+    .rekap-row .value { font-weight: 700; color: var(--secondary); }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div id="navbar-placeholder"></div>
+
+<div class="page-container">
+
+  <!-- ===== GREETING BANNER ===== -->
+  <div class="greeting-banner">
+    <div class="greeting-time" id="greeting-time">⏰ Memuat waktu...</div>
+    <h1 id="greeting-text">Selamat datang!</h1>
+    <p>Dashboard Aplikasi SITTA · Universitas Terbuka</p>
+    <p style="margin-top:8px; font-size:13px; color:rgba(255,255,255,0.5);" id="clock-display"></p>
+  </div>
+
+  <!-- ===== STATS ===== -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Bahan Ajar</div>
+      <div class="stat-value" id="stat-total-ba">–</div>
+      <div class="stat-desc">Jumlah judul terdaftar</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Stok Tersedia</div>
+      <div class="stat-value" id="stat-stok">–</div>
+      <div class="stat-desc">Total eksemplar</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">DO Aktif</div>
+      <div class="stat-value" id="stat-do">–</div>
+      <div class="stat-desc">Sedang diproses</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Histori Transaksi</div>
+      <div class="stat-value" id="stat-histori">–</div>
+      <div class="stat-desc">Total transaksi</div>
+    </div>
+  </div>
+
+  <!-- ===== MENU UTAMA ===== -->
+  <div class="section-title">🗂️ Menu Utama</div>
+  <div class="menu-grid">
+    <a href="stok.html" class="menu-card">
+      <div class="menu-icon">📦</div>
+      <h4>Informasi Bahan Ajar</h4>
+      <p>Lihat & kelola stok bahan ajar</p>
+    </a>
+    <a href="tracking.html" class="menu-card">
+      <div class="menu-icon">🚚</div>
+      <h4>Tracking Pengiriman</h4>
+      <p>Pantau status DO pengiriman</p>
+    </a>
+    <a href="#monitoring" class="menu-card">
+      <div class="menu-icon">📈</div>
+      <h4>Monitoring Progress DO</h4>
+      <p>Progress delivery order bahan ajar</p>
+    </a>
+    <a href="#rekap" class="menu-card">
+      <div class="menu-icon">📋</div>
+      <h4>Rekap Bahan Ajar</h4>
+      <p>Laporan rekap bulanan</p>
+    </a>
+    <a href="#histori" class="menu-card">
+      <div class="menu-icon">🗂️</div>
+      <h4>Histori Transaksi</h4>
+      <p>Riwayat seluruh transaksi</p>
+    </a>
+  </div>
+
+  <!-- ===== MONITORING PROGRESS DO ===== -->
+  <div class="section-divider" id="monitoring"></div>
+  <div class="section-title">📈 Monitoring Progress DO Bahan Ajar</div>
+  <div class="card">
+    <div class="card-header">
+      <h3>Progress Delivery Order</h3>
+      <span class="text-muted"><span class="status-indicator"></span>Live</span>
+    </div>
+    <div class="card-body">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>No. DO</th>
+              <th>Tanggal</th>
+              <th>Total Item</th>
+              <th>Terkirim</th>
+              <th>Progress</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-monitoring"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REKAP BAHAN AJAR ===== -->
+  <div class="section-divider" id="rekap"></div>
+  <div class="section-title">📋 Rekap Bahan Ajar</div>
+  <div class="rekap-grid" id="rekap-grid"></div>
+
+  <!-- ===== HISTORI TRANSAKSI ===== -->
+  <div class="section-divider" id="histori"></div>
+  <div class="section-title">🗂️ Histori Transaksi Bahan Ajar</div>
+  <div class="card">
+    <div class="card-header">
+      <h3>Semua Transaksi</h3>
+      <input type="text" id="search-histori" placeholder="🔍 Cari transaksi..." style="width:220px;padding:8px 14px;border:2px solid var(--gray-200);border-radius:8px;font-size:13px;outline:none;" oninput="filterHistori(this.value)" />
+    </div>
+    <div class="card-body">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>No. DO</th>
+              <th>Nama Mahasiswa</th>
+              <th>Tujuan</th>
+              <th>Jumlah Item</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-histori"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  // cek siapa yang login
+  cekLogin();
+  renderNavbar("dashboard");
+
+
+  const { text: greetText, icon: greetIcon } = getGreeting();
+  const namaUser = getNamaUser();
+  document.getElementById("greeting-time").textContent = greetIcon + " " + greetText;
+  document.getElementById("greeting-text").textContent = greetText + ", " + namaUser + "!";
+  startClock("clock-display");
+
+  // status
+  document.getElementById("stat-total-ba").textContent = dataBahanAjar.length;
+  document.getElementById("stat-stok").textContent = dataBahanAjar.reduce((s, b) => s + b.stok, 0).toLocaleString("id-ID");
+  document.getElementById("stat-do").textContent = dataMonitoringDO.filter(d => d.status !== "Selesai").length;
+  document.getElementById("stat-histori").textContent = dataHistoriTransaksi.length;
+
+  // monitoring proses pengiriman
+  function renderMonitoring() {
+    const tbody = document.getElementById("tabel-monitoring");
+    tbody.innerHTML = dataMonitoringDO.map(d => {
+      const badgeClass = d.status === "Selesai" ? "badge-success" : d.status === "Proses" ? "badge-info" : "badge-warning";
+      return `
+        <tr>
+          <td><code style="font-family:var(--font-mono);font-size:13px;">${d.noDO}</code></td>
+          <td>${formatTanggal(d.tanggal)}</td>
+          <td>${d.totalItem}</td>
+          <td>${d.terkirim}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="progress-bar-wrapper" style="flex:1;min-width:100px;">
+                <div class="progress-bar" style="width:${d.progres}%"></div>
+              </div>
+              <span style="font-size:13px;font-weight:700;color:var(--secondary);min-width:36px;">${d.progres}%</span>
+            </div>
+          </td>
+          <td><span class="badge ${badgeClass}">${d.status}</span></td>
+        </tr>`;
+    }).join("");
+  }
+  renderMonitoring();
+
+  // Rekap bahan ajar
+  function renderRekap() {
+    const grid = document.getElementById("rekap-grid");
+    grid.innerHTML = dataRekapBahanAjar.map(r => `
+      <div class="rekap-card">
+        <h5>📅 ${r.bulan}</h5>
+        <div class="rekap-row"><span class="label">Total DO</span><span class="value">${r.totalDO}</span></div>
+        <div class="rekap-row"><span class="label">Total Item</span><span class="value">${r.totalItem.toLocaleString("id-ID")}</span></div>
+        <div class="rekap-row"><span class="label">Terkirim</span><span class="value">${r.totalTerkirim.toLocaleString("id-ID")}</span></div>
+        <div class="rekap-row"><span class="label">Persentase</span>
+          <span class="value" style="color:${r.persentase >= 95 ? 'var(--success)' : 'var(--warning)'}">
+            ${r.persentase}%
+          </span>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar" style="width:${r.persentase}%"></div>
+          </div>
+        </div>
+      </div>`).join("");
+  }
+  renderRekap();
+
+  // histori transaksi
+  function renderHistori(data) {
+    const tbody = document.getElementById("tabel-histori");
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding:24px;">Tidak ada data transaksi.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(h => {
+      const badgeClass = h.status === "Terkirim" ? "badge-success" : h.status === "Dalam Perjalanan" ? "badge-info" : "badge-warning";
+      return `
+        <tr>
+          <td>${formatTanggal(h.tanggal)}</td>
+          <td><code style="font-family:var(--font-mono);font-size:12px;">${h.noDO}</code></td>
+          <td>${h.namaMahasiswa}</td>
+          <td>${h.tujuan}</td>
+          <td>${h.jumlahItem}</td>
+          <td>${formatRupiah(h.total)}</td>
+          <td><span class="badge ${badgeClass}">${h.status}</span></td>
+        </tr>`;
+    }).join("");
+  }
+  renderHistori(dataHistoriTransaksi);
+
+  function filterHistori(q) {
+    const filtered = dataHistoriTransaksi.filter(h =>
+      h.namaMahasiswa.toLowerCase().includes(q.toLowerCase()) ||
+      h.noDO.toLowerCase().includes(q.toLowerCase()) ||
+      h.tujuan.toLowerCase().includes(q.toLowerCase())
+    );
+    renderHistori(filtered);
+  }
+
+  // scroll function ( biar smooth)
+  if (window.location.hash) {
+    setTimeout(() => {
+      const el = document.querySelector(window.location.hash);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }, 300);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITTA – Informasi Bahan Ajar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* ---- Toolbar ---- */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: white;
+      padding: 18px 24px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .toolbar input[type="text"] {
+      max-width: 280px;
+      margin: 0;
+    }
+
+    .toolbar select {
+      max-width: 160px;
+      margin: 0;
+    }
+
+    .toolbar .spacer {
+      flex: 1;
+    }
+
+    /* ---- View Toggle ---- */
+    .view-toggle {
+      display: flex;
+      gap: 6px;
+    }
+
+    .vt-btn {
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--gray-300);
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .vt-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* ---- Stok Badge ---- */
+    .stok-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .stok-high {
+      background: #D5F5E3;
+      color: var(--success);
+    }
+
+    .stok-mid {
+      background: #FEF9E7;
+      color: var(--warning);
+    }
+
+    .stok-low {
+      background: #FDEDEC;
+      color: var(--danger);
+    }
+
+    /* ---- Action Buttons ---- */
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background var(--transition);
+    }
+
+    .action-btn:hover {
+      background: var(--gray-200);
+    }
+
+    .counter {
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+
+    /* ============================================
+       CARD GRID VIEW
+       ============================================ */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .buku-card {
+      background: white;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: all var(--transition);
+      position: relative;
+      cursor: default;
+    }
+
+    .buku-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .buku-cover {
+      width: 100%;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      background: var(--gray-200);
+      position: relative;
+    }
+
+    .buku-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .buku-card:hover .buku-cover img {
+      transform: scale(1.04);
+    }
+
+    .cover-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 12px;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .cover-placeholder .book-icon {
+      font-size: 40px;
+    }
+
+    .cover-placeholder .book-title {
+      color: white;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .cover-stok-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      backdrop-filter: blur(4px);
+    }
+
+    .cover-stok-badge.high {
+      background: rgba(39, 174, 96, 0.9);
+      color: white;
+    }
+
+    .cover-stok-badge.mid {
+      background: rgba(243, 156, 18, 0.9);
+      color: white;
+    }
+
+    .cover-stok-badge.low {
+      background: rgba(231, 76, 60, 0.9);
+      color: white;
+    }
+
+    .buku-info {
+      padding: 14px 16px 12px;
+    }
+
+    .buku-kode {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--info);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .buku-nama {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--secondary);
+      line-height: 1.4;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .buku-penulis {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .buku-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .buku-actions {
+      display: flex;
+      gap: 2px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--gray-100);
+      justify-content: flex-end;
+    }
+
+    .table-view {
+      display: none;
+    }
+
+    .table-view.active {
+      display: block;
+    }
+
+    .card-view {
+      display: block;
+    }
+
+    .card-view.hidden {
+      display: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    /* ---- Cover Upload Preview ---- */
+    .cover-upload-box {
+      border: 2px dashed var(--gray-300);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--gray-100);
+    }
+
+    .cover-preview {
+      width: 120px;
+      height: 160px;
+      border-radius: 10px;
+      background: white;
+      border: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--gray-500);
+      font-size: 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .cover-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-upload-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .cover-upload-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .cover-help {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid .full {
+        grid-column: 1;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toolbar input,
+      .toolbar select {
+        max-width: 100%;
+      }
+
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .cover-upload-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<div class="page-container">
+  <div class="page-header">
+    <div class="breadcrumb">🏠 Dashboard <span>›</span> <span>Informasi Bahan Ajar</span></div>
+    <h2>📦 Informasi Bahan Ajar</h2>
+    <p>Peragaan Data Bahan Ajar – data ditampilkan secara dinamis dari data dummy</p>
+  </div>
+
+  <!-- Stats mini -->
+  <div class="stats-grid" style="margin-bottom:20px;">
+    <div class="stat-card">
+      <div class="stat-label">Total Judul</div>
+      <div class="stat-value" id="mini-total">–</div>
+      <div class="stat-desc">Bahan ajar terdaftar</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-label">Stok Aman (≥200)</div>
+      <div class="stat-value" id="mini-aman">–</div>
+      <div class="stat-desc">Judul</div>
+    </div>
+
+    <div class="stat-card" style="border-left-color:var(--warning);">
+      <div class="stat-label">Stok Menipis (50–199)</div>
+      <div class="stat-value" id="mini-menipis">–</div>
+      <div class="stat-desc">Judul</div>
+    </div>
+
+    <div class="stat-card red">
+      <div class="stat-label">Stok Kritis (&lt;50)</div>
+      <div class="stat-value" id="mini-kritis">–</div>
+      <div class="stat-desc">Judul</div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <input
+      type="text"
+      id="search-stok"
+      placeholder="🔍 Cari nama/kode barang..."
+      oninput="filterStok()"
+      style="padding:10px 14px;"
+    />
+
+    <select id="filter-jenis" onchange="filterStok()">
+      <option value="">Semua Jenis</option>
+      <option value="BMP">BMP</option>
+      <option value="Modul">Modul</option>
+    </select>
+
+    <select id="filter-stok" onchange="filterStok()">
+      <option value="">Semua Stok</option>
+      <option value="aman">Stok Aman (≥200)</option>
+      <option value="menipis">Stok Menipis (50–199)</option>
+      <option value="kritis">Stok Kritis (&lt;50)</option>
+    </select>
+
+    <div class="spacer"></div>
+
+    <span class="counter" id="counter-text"></span>
+
+    <div class="view-toggle">
+      <button class="vt-btn active" id="btn-card-view" title="Tampilan Kartu" onclick="setView('card')">▦</button>
+      <button class="vt-btn" id="btn-table-view" title="Tampilan Tabel" onclick="setView('table')">☰</button>
+    </div>
+
+    <button class="btn btn-primary" onclick="bukaModalTambah()">
+      ➕ Tambah Bahan Ajar
+    </button>
+  </div>
+
+  <!-- Alert -->
+  <div id="alert-stok"></div>
+
+  <!-- Card View -->
+  <div class="card-view" id="card-view">
+    <div class="card-grid" id="kartu-stok"></div>
+  </div>
+
+  <!-- Table View -->
+  <div class="table-view" id="table-view">
+    <div class="card">
+      <div class="card-header">
+        <h3>Data Bahan Ajar</h3>
+        <span class="text-muted" style="font-size:13px;">Klik ✏️ untuk edit, 🗑️ untuk hapus</span>
+      </div>
+
+      <div class="card-body" style="padding:0;">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Sampul</th>
+                <th>Kode Lokasi</th>
+                <th>Kode Barang</th>
+                <th>Nama Barang</th>
+                <th>Penulis</th>
+                <th>Jenis</th>
+                <th>Edisi</th>
+                <th>Stok</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-stok"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: Tambah / Edit -->
+<div class="modal-overlay" id="modal-tambah">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h3 id="modal-title">➕ Tambah Bahan Ajar</h3>
+      <button class="modal-close" onclick="closeModal('modal-tambah')">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="alert-form-stok"></div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Kode Lokasi</label>
+          <input type="text" id="f-kodeLokasi" placeholder="OTMP01" />
+        </div>
+
+        <div class="form-group">
+          <label>Kode Barang</label>
+          <input type="text" id="f-kodeBarang" placeholder="SKOM4101" />
+        </div>
+
+        <div class="form-group full">
+          <label>Nama Barang</label>
+          <input type="text" id="f-namaBarang" placeholder="Pengantar Ilmu Komunikasi" />
+        </div>
+
+        <div class="form-group full">
+          <label>Penulis</label>
+          <input type="text" id="f-penulis" placeholder="Nama Penulis" />
+        </div>
+
+        <div class="form-group">
+          <label>Jenis Barang</label>
+          <select id="f-jenisBarang">
+            <option value="BMP">BMP</option>
+            <option value="Modul">Modul</option>
+            <option value="Suplemen">Suplemen</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Edisi</label>
+          <input type="number" id="f-edisi" placeholder="1" min="1" />
+        </div>
+
+        <div class="form-group">
+          <label>Stok</label>
+          <input type="number" id="f-stok" placeholder="0" min="0" />
+        </div>
+
+        <div class="form-group full">
+          <label>Cover / Sampul Bahan Ajar (opsional)</label>
+
+          <div class="cover-upload-box">
+            <div class="cover-upload-row">
+              <div class="cover-preview" id="cover-preview">
+                <span>Belum ada<br>gambar</span>
+              </div>
+
+              <div style="flex:1;min-width:0;">
+                <input
+                  type="text"
+                  id="f-cover"
+                  placeholder="assets/nama_file.jpg atau pilih dari galeri"
+                  oninput="handleCoverPathInput()"
+                />
+
+                <input
+                  type="file"
+                  id="f-cover-file"
+                  accept="image/*"
+                  style="display:none;"
+                  onchange="handleCoverFile(event)"
+                />
+
+                <div class="cover-upload-actions">
+                  <button type="button" class="btn btn-outline" onclick="pilihCoverDariGaleri()">
+                    🖼️ Pilih dari Galeri
+                  </button>
+
+                  <button type="button" class="btn btn-outline" onclick="hapusCoverInput()">
+                    Hapus Cover
+                  </button>
+                </div>
+
+                <div class="cover-help">
+                  Tekan tombol “Pilih dari Galeri” untuk membuka penyimpanan perangkat, lalu pilih gambar JPG/PNG/WebP.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-tambah')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanBahanAjar()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: Konfirmasi Hapus -->
+<div class="modal-overlay" id="modal-hapus">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>🗑️ Konfirmasi Hapus</h3>
+      <button class="modal-close" onclick="closeModal('modal-hapus')">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <p style="color:var(--gray-700);font-size:15px;">Apakah Anda yakin ingin menghapus bahan ajar ini?</p>
+
+      <div style="background:var(--gray-100);border-radius:10px;padding:14px;margin-top:12px;">
+        <strong id="hapus-nama">–</strong>
+        <div style="font-size:13px;color:var(--gray-500);margin-top:4px;" id="hapus-kode">–</div>
+      </div>
+
+      <p style="color:var(--danger);font-size:13px;margin-top:12px;">⚠️ Tindakan ini tidak dapat dibatalkan.</p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-hapus')">Batal</button>
+      <button class="btn btn-danger" onclick="konfirmasiHapus()">🗑️ Hapus</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: Detail Buku -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h3>📖 Detail Bahan Ajar</h3>
+      <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
+    </div>
+
+    <div class="modal-body" id="modal-detail-body"></div>
+    <div class="modal-footer" id="modal-detail-footer"></div>
+  </div>
+</div>
+
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+
+<script>
+  cekLogin();
+  renderNavbar("stok");
+
+  let daftarBahanAjar = [...dataBahanAjar];
+  let editIndex = null;
+  let hapusIndex = null;
+  let currentView = "card";
+
+  /*
+    selectedCoverData berfungsi untuk menyimpan:
+    1. path cover manual, misalnya assets/buku.jpg
+    2. data gambar dari galeri dalam bentuk base64
+  */
+  let selectedCoverData = "";
+
+  // ---- View Toggle ----
+  function setView(v) {
+    currentView = v;
+
+    document.getElementById("card-view").classList.toggle("hidden", v !== "card");
+    document.getElementById("table-view").classList.toggle("active", v === "table");
+    document.getElementById("btn-card-view").classList.toggle("active", v === "card");
+    document.getElementById("btn-table-view").classList.toggle("active", v === "table");
+
+    renderAll();
+  }
+
+  // ---- Stats ----
+  function updateStats() {
+    document.getElementById("mini-total").textContent = daftarBahanAjar.length;
+    document.getElementById("mini-aman").textContent = daftarBahanAjar.filter(b => b.stok >= 200).length;
+    document.getElementById("mini-menipis").textContent = daftarBahanAjar.filter(b => b.stok >= 50 && b.stok < 200).length;
+    document.getElementById("mini-kritis").textContent = daftarBahanAjar.filter(b => b.stok < 50).length;
+  }
+
+  // ---- Filter ----
+  function getFilteredData() {
+    const q = document.getElementById("search-stok").value.toLowerCase();
+    const jenis = document.getElementById("filter-jenis").value;
+    const stokFilter = document.getElementById("filter-stok").value;
+
+    return daftarBahanAjar.map((b, i) => ({ ...b, origIdx: i })).filter(b => {
+      const mQ =
+        !q ||
+        b.namaBarang.toLowerCase().includes(q) ||
+        b.kodeBarang.toLowerCase().includes(q) ||
+        b.kodeLokasi.toLowerCase().includes(q) ||
+        (b.penulis || "").toLowerCase().includes(q);
+
+      const mJ = !jenis || b.jenisBarang === jenis;
+
+      const mS =
+        !stokFilter ||
+        (stokFilter === "aman" && b.stok >= 200) ||
+        (stokFilter === "menipis" && b.stok >= 50 && b.stok < 200) ||
+        (stokFilter === "kritis" && b.stok < 50);
+
+      return mQ && mJ && mS;
+    });
+  }
+
+  function stokClass(stok) {
+    return stok >= 200 ? "high" : stok >= 50 ? "mid" : "low";
+  }
+
+  function stokBadgeClass(stok) {
+    return stok >= 200 ? "stok-high" : stok >= 50 ? "stok-mid" : "stok-low";
+  }
+
+  // ---- Render Cards ----
+  function renderCards(filtered) {
+    const grid = document.getElementById("kartu-stok");
+
+    if (!filtered.length) {
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--gray-500);">
+          <div style="font-size:48px;margin-bottom:12px;">🔍</div>
+          <div style="font-weight:600;color:var(--gray-700);">Tidak ada data yang sesuai</div>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(b => {
+      const sc = stokClass(b.stok);
+
+      const coverHTML = b.cover
+        ? `
+          <img
+            src="${b.cover}"
+            alt="${b.namaBarang}"
+            loading="lazy"
+            onerror="this.parentElement.innerHTML='<div class=\\'cover-placeholder\\'><div class=\\'book-icon\\'>📚</div><div class=\\'book-title\\'>${b.namaBarang}</div></div>'"
+          />
+        `
+        : `
+          <div class="cover-placeholder">
+            <div class="book-icon">📚</div>
+            <div class="book-title">${b.namaBarang}</div>
+          </div>
+        `;
+
+      return `
+        <div class="buku-card">
+          <div class="buku-cover">
+            ${coverHTML}
+            <span class="cover-stok-badge ${sc}">${b.stok.toLocaleString("id-ID")}</span>
+          </div>
+
+          <div class="buku-info">
+            <div class="buku-kode">${b.kodeBarang}</div>
+            <div class="buku-nama" title="${b.namaBarang}">${b.namaBarang}</div>
+            <div class="buku-penulis">${b.penulis || "–"}</div>
+
+            <div class="buku-meta">
+              <span class="badge badge-primary">${b.jenisBarang}</span>
+              <span style="font-size:12px;color:var(--gray-500);">Ed. ${b.edisi}</span>
+            </div>
+
+            <div class="buku-actions">
+              <button class="action-btn" title="Detail" onclick="bukaDetail(${b.origIdx})">👁️</button>
+              <button class="action-btn" title="Edit" onclick="bukaEdit(${b.origIdx})">✏️</button>
+              <button class="action-btn" title="Hapus" onclick="bukaHapus(${b.origIdx})">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ---- Render Table ----
+  function renderTabel(filtered) {
+    const tbody = document.getElementById("tabel-stok");
+
+    if (!filtered.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="10" class="text-center text-muted" style="padding:36px;">
+            <div style="font-size:36px;margin-bottom:8px;">🔍</div>
+            Tidak ada data yang sesuai.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((b, i) => {
+      const thumbHTML = b.cover
+        ? `
+          <img
+            src="${b.cover}"
+            alt=""
+            style="width:40px;height:52px;object-fit:cover;border-radius:4px;"
+            onerror="this.style.display='none'"
+          />
+        `
+        : `
+          <div style="width:40px;height:52px;background:var(--gray-200);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;">
+            📚
+          </div>
+        `;
+
+      return `
+        <tr>
+          <td style="color:var(--gray-400);font-size:13px;">${i + 1}</td>
+          <td>${thumbHTML}</td>
+          <td><code style="font-family:var(--font-mono);font-size:12px;color:var(--info);">${b.kodeLokasi}</code></td>
+          <td><code style="font-family:var(--font-mono);font-size:12px;color:var(--secondary);">${b.kodeBarang}</code></td>
+          <td style="font-weight:600;max-width:200px;">${b.namaBarang}</td>
+          <td style="font-size:13px;color:var(--gray-600);">${b.penulis || "–"}</td>
+          <td><span class="badge badge-primary">${b.jenisBarang}</span></td>
+          <td>Ed. ${b.edisi}</td>
+          <td><span class="stok-badge ${stokBadgeClass(b.stok)}">${b.stok.toLocaleString("id-ID")}</span></td>
+          <td>
+            <button class="action-btn" title="Detail" onclick="bukaDetail(${b.origIdx})">👁️</button>
+            <button class="action-btn" title="Edit" onclick="bukaEdit(${b.origIdx})">✏️</button>
+            <button class="action-btn" title="Hapus" onclick="bukaHapus(${b.origIdx})">🗑️</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderAll() {
+    const filtered = getFilteredData();
+
+    document.getElementById("counter-text").textContent =
+      `Menampilkan ${filtered.length} dari ${daftarBahanAjar.length} data`;
+
+    renderCards(filtered);
+    renderTabel(filtered);
+  }
+
+  function filterStok() {
+    renderAll();
+  }
+
+  updateStats();
+  renderAll();
+
+  // ---- Modal helpers ----
+  function openModal(id) {
+    document.getElementById(id).classList.add("active");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("active");
+  }
+
+  document.querySelectorAll(".modal-overlay").forEach(o => {
+    o.addEventListener("click", e => {
+      if (e.target === o) {
+        o.classList.remove("active");
+      }
+    });
+  });
+
+  // ---- Cover Upload dari Galeri / Penyimpanan ----
+  function pilihCoverDariGaleri() {
+    document.getElementById("f-cover-file").click();
+  }
+
+  function handleCoverFile(event) {
+    const file = event.target.files && event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      showAlert("alert-form-stok", "File yang dipilih harus berupa gambar.", "danger");
+      event.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      selectedCoverData = e.target.result;
+
+      /*
+        Input teks tetap diberi nama file agar user tahu gambar apa yang dipilih.
+        Namun data yang disimpan ke objek bahan ajar adalah selectedCoverData.
+      */
+      document.getElementById("f-cover").value = file.name;
+
+      renderCoverPreview(selectedCoverData);
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  function handleCoverPathInput() {
+    selectedCoverData = document.getElementById("f-cover").value.trim();
+    renderCoverPreview(selectedCoverData);
+  }
+
+  function hapusCoverInput() {
+    selectedCoverData = "";
+
+    document.getElementById("f-cover").value = "";
+    document.getElementById("f-cover-file").value = "";
+
+    renderCoverPreview("");
+  }
+
+  function renderCoverPreview(src) {
+    const preview = document.getElementById("cover-preview");
+
+    if (!preview) return;
+
+    if (!src) {
+      preview.innerHTML = "<span>Belum ada<br>gambar</span>";
+      return;
+    }
+
+    preview.innerHTML = `
+      <img
+        src="${src}"
+        alt="Preview cover"
+        onerror="this.parentElement.innerHTML='<span>Preview tidak tersedia</span>'"
+      />
+    `;
+  }
+
+  // ---- Detail ----
+  function bukaDetail(idx) {
+    const b = daftarBahanAjar[idx];
+    const sc = stokClass(b.stok);
+    const scLabel = sc === "high" ? "Aman" : sc === "mid" ? "Menipis" : "Kritis";
+    const scColor = sc === "high" ? "var(--success)" : sc === "mid" ? "var(--warning)" : "var(--danger)";
+
+    const coverHTML = b.cover
+      ? `
+        <img
+          src="${b.cover}"
+          alt="${b.namaBarang}"
+          style="width:120px;border-radius:8px;box-shadow:var(--shadow-md);flex-shrink:0;"
+          onerror="this.style.display='none'"
+        />
+      `
+      : `
+        <div style="width:120px;height:160px;background:linear-gradient(135deg,var(--secondary),var(--secondary-light));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;">
+          📚
+        </div>
+      `;
+
+    document.getElementById("modal-detail-body").innerHTML = `
+      <div style="display:flex;gap:20px;align-items:flex-start;">
+        ${coverHTML}
+
+        <div style="flex:1;">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--info);font-weight:700;margin-bottom:4px;">
+            ${b.kodeBarang} · ${b.kodeLokasi}
+          </div>
+
+          <div style="font-size:17px;font-weight:800;color:var(--secondary);line-height:1.4;margin-bottom:6px;">
+            ${b.namaBarang}
+          </div>
+
+          <div style="font-size:13px;color:var(--gray-500);margin-bottom:14px;">
+            ✍️ ${b.penulis || "–"}
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="background:var(--gray-100);border-radius:8px;padding:10px;">
+              <div style="font-size:11px;color:var(--gray-500);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">
+                Jenis
+              </div>
+              <div style="font-weight:700;color:var(--secondary);">${b.jenisBarang}</div>
+            </div>
+
+            <div style="background:var(--gray-100);border-radius:8px;padding:10px;">
+              <div style="font-size:11px;color:var(--gray-500);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">
+                Edisi
+              </div>
+              <div style="font-weight:700;color:var(--secondary);">Ed. ${b.edisi}</div>
+            </div>
+
+            <div style="background:var(--gray-100);border-radius:8px;padding:10px;grid-column:1/-1;">
+              <div style="font-size:11px;color:var(--gray-500);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">
+                Stok
+              </div>
+              <div style="font-size:24px;font-weight:800;font-family:var(--font-mono);color:${scColor};">
+                ${b.stok.toLocaleString("id-ID")}
+                <span style="font-size:13px;font-weight:600;">(${scLabel})</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("modal-detail-footer").innerHTML = `
+      <button class="btn btn-outline" onclick="closeModal('modal-detail')">Tutup</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-detail');bukaEdit(${idx})">✏️ Edit</button>
+    `;
+
+    openModal("modal-detail");
+  }
+
+  // ---- Tambah ----
+  function bukaModalTambah() {
+    editIndex = null;
+    selectedCoverData = "";
+
+    document.getElementById("modal-title").textContent = "➕ Tambah Bahan Ajar";
+
+    [
+      "f-kodeLokasi",
+      "f-kodeBarang",
+      "f-namaBarang",
+      "f-penulis",
+      "f-edisi",
+      "f-stok",
+      "f-cover"
+    ].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+
+    document.getElementById("f-cover-file").value = "";
+    document.getElementById("f-jenisBarang").value = "BMP";
+    document.getElementById("alert-form-stok").innerHTML = "";
+
+    renderCoverPreview("");
+    openModal("modal-tambah");
+  }
+
+  // ---- Edit ----
+  function bukaEdit(idx) {
+    editIndex = idx;
+
+    const b = daftarBahanAjar[idx];
+
+    selectedCoverData = b.cover || "";
+
+    document.getElementById("modal-title").textContent = "✏️ Edit Bahan Ajar";
+    document.getElementById("f-kodeLokasi").value = b.kodeLokasi;
+    document.getElementById("f-kodeBarang").value = b.kodeBarang;
+    document.getElementById("f-namaBarang").value = b.namaBarang;
+    document.getElementById("f-penulis").value = b.penulis || "";
+    document.getElementById("f-jenisBarang").value = b.jenisBarang;
+    document.getElementById("f-edisi").value = b.edisi;
+    document.getElementById("f-stok").value = b.stok;
+
+    document.getElementById("f-cover-file").value = "";
+
+    /*
+      Jika cover berasal dari galeri, nilainya berbentuk base64 panjang.
+      Agar input teks tidak penuh, tampilkan keterangan saja.
+    */
+    document.getElementById("f-cover").value =
+      b.cover && b.cover.startsWith("data:image/")
+        ? "Gambar dari galeri"
+        : (b.cover || "");
+
+    document.getElementById("alert-form-stok").innerHTML = "";
+
+    renderCoverPreview(selectedCoverData);
+    openModal("modal-tambah");
+  }
+
+  // ---- Simpan Tambah / Edit ----
+  function simpanBahanAjar() {
+    const kodeLokasi  = document.getElementById("f-kodeLokasi").value.trim();
+    const kodeBarang  = document.getElementById("f-kodeBarang").value.trim();
+    const namaBarang  = document.getElementById("f-namaBarang").value.trim();
+    const penulis     = document.getElementById("f-penulis").value.trim();
+    const jenisBarang = document.getElementById("f-jenisBarang").value;
+    const edisi       = parseInt(document.getElementById("f-edisi").value);
+    const stok        = parseInt(document.getElementById("f-stok").value);
+
+    /*
+      cover akan mengambil data dari:
+      1. selectedCoverData, jika user memilih gambar dari galeri
+      2. input f-cover, jika user mengetik path secara manual
+    */
+    const cover = selectedCoverData || document.getElementById("f-cover").value.trim();
+
+    if (!kodeLokasi || !kodeBarang || !namaBarang) {
+      showAlert("alert-form-stok", "Kode Lokasi, Kode Barang, dan Nama Barang wajib diisi.", "danger");
+      return;
+    }
+
+    if (isNaN(edisi) || edisi < 1) {
+      showAlert("alert-form-stok", "Edisi harus berupa angka positif.", "danger");
+      return;
+    }
+
+    if (isNaN(stok) || stok < 0) {
+      showAlert("alert-form-stok", "Stok tidak boleh negatif.", "danger");
+      return;
+    }
+
+    const newData = {
+      kodeLokasi,
+      kodeBarang,
+      namaBarang,
+      jenisBarang,
+      edisi,
+      stok,
+      penulis,
+      cover
+    };
+
+    if (editIndex !== null) {
+      daftarBahanAjar[editIndex] = newData;
+      showAlert("alert-stok", `✅ Bahan ajar "${namaBarang}" berhasil diperbarui.`, "success");
+    } else {
+      daftarBahanAjar.push(newData);
+      showAlert("alert-stok", `✅ Bahan ajar "${namaBarang}" berhasil ditambahkan.`, "success");
+    }
+
+    closeModal("modal-tambah");
+    updateStats();
+    renderAll();
+  }
+
+  // ---- Hapus ----
+  function bukaHapus(idx) {
+    hapusIndex = idx;
+
+    const b = daftarBahanAjar[idx];
+
+    document.getElementById("hapus-nama").textContent = b.namaBarang;
+    document.getElementById("hapus-kode").textContent = `${b.kodeBarang} · ${b.kodeLokasi}`;
+
+    openModal("modal-hapus");
+  }
+
+  function konfirmasiHapus() {
+    if (hapusIndex === null) return;
+
+    const nama = daftarBahanAjar[hapusIndex].namaBarang;
+
+    daftarBahanAjar.splice(hapusIndex, 1);
+    hapusIndex = null;
+
+    closeModal("modal-hapus");
+
+    showAlert("alert-stok", `🗑️ Bahan ajar "${nama}" berhasil dihapus.`, "success");
+
+    updateStats();
+    renderAll();
+  }
+</script>
+
+</body>
+</html>
